@@ -2,10 +2,10 @@
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
 from rest_framework import status
-from .models import Todo
-from .serializers import TodoSerializer
+from .models import Todo, User
+from .serializers import TodoSerializer, UserSerializer
 
-# Create your views here.
+# Todo views.
 @api_view(['GET', 'POST'])
 def todo_list(request):
     if request.method == 'GET':
@@ -38,3 +38,19 @@ def todo_details(request, pk):
     if request.method == "DELETE":
         todo.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+    
+# User views.
+@api_view(['POST'])
+def login(request):
+    name = request.data.get("name")
+    password = request.data.get("password")
+
+    try:
+        user = User.objects.get(name=name)
+        if user.password == password:
+            serializer = UserSerializer(user)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        else:
+            return Response({ "error": "Invalid password" }, status=status.HTTP_400_BAD_REQUEST)
+    except User.DoesNotExist:
+        return Response({ "error": "User does not exist" })

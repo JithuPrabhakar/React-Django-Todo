@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import AddTodo from "../components/todo/AddTodo";
 import TodoList from "../components/todo/TodoList";
 
-
 const Todo = () => {
   const [todos, setTodos] = useState([]);
   const [todo, setTodo] = useState({
