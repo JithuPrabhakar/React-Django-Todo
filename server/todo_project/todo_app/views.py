@@ -4,6 +4,10 @@ from rest_framework.decorators import api_view
 from rest_framework import status
 from .models import Todo, User
 from .serializers import TodoSerializer, UserSerializer
+import hashlib
+
+def hash_password(password):
+    return hashlib.sha256(password.encode()).hexdigest()
 
 # Todo views.
 @api_view(['GET', 'POST'])
@@ -47,10 +51,24 @@ def login(request):
 
     try:
         user = User.objects.get(name=name)
-        if user.password == password:
+        if user.password == hash_password(password):
             serializer = UserSerializer(user)
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:
             return Response({ "error": "Invalid password" }, status=status.HTTP_400_BAD_REQUEST)
     except User.DoesNotExist:
         return Response({ "error": "User does not exist" })
+    
+@api_view(['POST'])
+def register(request):
+    name = request.data.get("name")
+    email = request.data.get("email")
+    password = request.data.get("password")
+
+    if User.objects.filter(email=email).exists():
+        return Response({ "error": "User already exists" }, status=status.HTTP_400_BAD_REQUEST)
+
+    user = User(name=name, email=email, password=hash_password(password))
+    user.save()
+    serializer = UserSerializer(user)
+    return Response(serializer.data, status=status.HTTP_201_CREATED)

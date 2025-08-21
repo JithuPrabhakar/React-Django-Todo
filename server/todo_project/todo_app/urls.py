@@ -5,4 +5,5 @@ urlpatterns = [
     path('todos/', views.todo_list),
     path('todos/<int:pk>/', views.todo_details),
     path('login/', views.login),
+    path('register/', views.register),
 ]
