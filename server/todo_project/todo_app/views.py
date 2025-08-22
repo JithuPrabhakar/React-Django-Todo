@@ -5,6 +5,7 @@ from rest_framework import status
 from .models import Todo, User
 from .serializers import TodoSerializer, UserSerializer
 import hashlib
+# from rest_framework.authtoken.models import Token
 
 def hash_password(password):
     return hashlib.sha256(password.encode()).hexdigest()
@@ -72,3 +73,8 @@ def register(request):
     user.save()
     serializer = UserSerializer(user)
     return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    # user = User.objects.create_user(name=name, email=email, password=hash_password(password))
+    # token, _ = Token.objects.get_or_create(user=user)
+
+    # return Response({"token": token.key, "username": user.name}, status=status.HTTP_201_CREATED)
